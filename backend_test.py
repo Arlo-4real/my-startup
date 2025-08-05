@@ -177,7 +177,7 @@ class JumushKerAPITester:
             "api/jobs",
             200,
             data=job_data,
-            token=self.poster_token
+            params={"token": self.poster_token}
         )
         
         if success and 'job_id' in response:
