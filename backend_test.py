@@ -272,7 +272,7 @@ class JumushKerAPITester:
             "api/bids",
             200,
             data=bid_data,
-            token=self.doer_token
+            params={"token": self.doer_token}
         )
         
         if success and 'bid_id' in response:
