@@ -136,7 +136,7 @@ class JumushKerAPITester:
             print("❌ No poster user to test login")
             return False
             
-        login_data = {
+        login_params = {
             "email": self.poster_user['email'],
             "password": "TestPass123!"
         }
@@ -146,7 +146,7 @@ class JumushKerAPITester:
             "POST",
             "api/auth/login",
             200,
-            data=login_data
+            params=login_params
         )
         
         if success and 'access_token' in response:
