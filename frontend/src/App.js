@@ -322,7 +322,10 @@ function App() {
                 
                 <div className="mt-4 text-center">
                   <button
-                    onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+                    onClick={() => {
+                      setAuthMode(authMode === 'login' ? 'register' : 'login');
+                      setUserType(''); // Reset user type when switching modes
+                    }}
                     className="text-blue-600 hover:underline"
                   >
                     {authMode === 'login' 
