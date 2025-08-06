@@ -151,14 +151,25 @@ function App() {
       if (response.ok) {
         localStorage.setItem('auth_token', data.access_token);
         localStorage.setItem('user_data', JSON.stringify(data.user));
-        setCurrentUser(data.user);
+        
+        // Ensure user object is properly structured
+        const user = {
+          id: data.user.id,
+          email: data.user.email,
+          name: data.user.name,
+          user_type: data.user.user_type,
+          phone: data.user.phone,
+          phone_verified: data.user.phone_verified || false
+        };
+        
+        setCurrentUser(user);
         
         // Reset form state
         setUserType('');
         
         // If user just registered, show phone verification
         if (authMode === 'register') {
-          setSmsPhone(data.user.phone);
+          setSmsPhone(user.phone);
           setPhoneVerificationNeeded(true);
           setShowSMSVerification(true);
           setSmsStep('phone');
