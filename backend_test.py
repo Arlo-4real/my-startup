@@ -107,11 +107,11 @@ class JumushKerAPITester:
 
     def test_register_doer(self):
         """Test doer registration"""
-        timestamp = datetime.now().strftime('%H%M%S')
+        timestamp = datetime.now().strftime('%H%M%S%f')[:-3]  # Include microseconds for uniqueness
         doer_data = {
             "email": f"bektur.doer.{timestamp}@test.com",
             "password": "TestPass123!",
-            "phone": "+996555654321",
+            "phone": f"+996700{timestamp[-6:]}",  # Use timestamp for unique phone
             "name": "Bektur Doer",
             "user_type": "doer",
             "location": "Bishkek"
