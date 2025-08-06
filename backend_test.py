@@ -20,8 +20,12 @@ class JumushKerAPITester:
         """Run a single API test"""
         url = f"{self.base_url}/{endpoint}"
         headers = {'Content-Type': 'application/json'}
+        
+        # Add token as query parameter if provided
         if token:
-            headers['Authorization'] = f'Bearer {token}'
+            if params is None:
+                params = {}
+            params['token'] = token
 
         self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
@@ -30,9 +34,9 @@ class JumushKerAPITester:
             if method == 'GET':
                 response = requests.get(url, headers=headers, params=params)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=headers)
+                response = requests.post(url, json=data, headers=headers, params=params)
             elif method == 'PUT':
-                response = requests.put(url, json=data, headers=headers)
+                response = requests.put(url, json=data, headers=headers, params=params)
 
             success = response.status_code == expected_status
             if success:
