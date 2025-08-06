@@ -196,7 +196,7 @@ function App() {
         setSmsCodeExpiry(new Date(data.expires_at));
         setSmsStep('code');
         setSmsResendCooldown(120); // 2 minutes cooldown
-        alert('Verification code sent to your phone!');
+        showNotification('Verification code sent to your phone!', 'success');
       } else {
         alert(data.detail || 'Failed to send verification code');
       }
