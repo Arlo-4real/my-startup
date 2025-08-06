@@ -170,7 +170,7 @@ function App() {
       }
     } catch (error) {
       console.error('Auth error:', error);
-      alert('Authentication failed. Please try again.');
+      showNotification('Authentication failed. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
