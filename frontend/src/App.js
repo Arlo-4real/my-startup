@@ -121,7 +121,7 @@ function App() {
       } else {
         // For registration, we need to validate user type is selected
         if (!userType) {
-          alert('Please select your role (Post Jobs or Find Work)');
+          showNotification('Please select your role (Post Jobs or Find Work)', 'error');
           setLoading(false);
           return;
         }
