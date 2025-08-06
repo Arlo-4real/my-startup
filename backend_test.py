@@ -138,17 +138,16 @@ class JumushKerAPITester:
             print("❌ No poster user to test login")
             return False
             
-        login_data = {
-            "email": self.poster_user['email'],
-            "password": "TestPass123!"
-        }
-        
+        # Login endpoint expects query parameters, not JSON body
         success, response = self.run_test(
             "Login Job Poster",
             "POST",
             "api/auth/login",
             200,
-            data=login_data
+            params={
+                "email": self.poster_user['email'],
+                "password": "TestPass123!"
+            }
         )
         
         if success and 'access_token' in response:
