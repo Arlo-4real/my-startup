@@ -34,6 +34,7 @@ class SMSSettings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        extra = "ignore"  # Ignore extra fields from .env
 
 # SMS Client Implementation
 class SMSKGClient:
