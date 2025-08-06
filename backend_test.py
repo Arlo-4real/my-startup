@@ -330,6 +330,240 @@ class JumushKerAPITester:
         
         return success
 
+    # SMS Verification Tests
+    def test_sms_initiate_valid_phones(self):
+        """Test SMS initiation with valid Kyrgyz phone numbers"""
+        valid_phones = [
+            "+996770123456",  # Beeline
+            "+996990654321",  # Beeline  
+            "+996555888999",  # O!
+            "+996700111222",  # Megacom
+        ]
+        
+        all_passed = True
+        for phone in valid_phones:
+            success, response = self.run_test(
+                f"SMS Initiate Valid Phone ({phone})",
+                "POST",
+                "api/sms/initiate",
+                200,
+                data={"phone_number": phone}
+            )
+            
+            if success and 'transaction_id' in response:
+                # Store transaction_id for later verification tests
+                self.sms_transaction_ids[phone] = response['transaction_id']
+                print(f"   Transaction ID: {response['transaction_id']}")
+            
+            all_passed = all_passed and success
+            time.sleep(1)  # Avoid rate limiting
+            
+        return all_passed
+
+    def test_sms_initiate_invalid_phones(self):
+        """Test SMS initiation with invalid phone numbers"""
+        invalid_phones = [
+            "+1234567890",      # US number
+            "+996123456789",    # Invalid Kyrgyz format (too many digits)
+            "+7771234567",      # Kazakhstan number
+            "996770123456",     # Missing +
+            "+99677012345",     # Too few digits
+            "+996000123456",    # Invalid prefix
+        ]
+        
+        all_passed = True
+        for phone in invalid_phones:
+            success, response = self.run_test(
+                f"SMS Initiate Invalid Phone ({phone})",
+                "POST",
+                "api/sms/initiate",
+                400,  # Should fail with 400 or 422
+                data={"phone_number": phone}
+            )
+            all_passed = all_passed and success
+            
+        return all_passed
+
+    def test_sms_rate_limiting(self):
+        """Test SMS rate limiting functionality"""
+        test_phone = "+996770999888"
+        
+        print(f"\n🔍 Testing SMS Rate Limiting...")
+        success_count = 0
+        rate_limited = False
+        
+        # Try to send multiple SMS requests rapidly
+        for i in range(5):
+            try:
+                response = requests.post(
+                    f"{self.base_url}/api/sms/initiate",
+                    json={"phone_number": test_phone},
+                    headers={'Content-Type': 'application/json'},
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    success_count += 1
+                    print(f"   Request {i+1}: Success")
+                elif response.status_code == 429:  # Rate limited
+                    rate_limited = True
+                    print(f"   Request {i+1}: Rate limited (429)")
+                    break
+                else:
+                    print(f"   Request {i+1}: Status {response.status_code}")
+                    
+                time.sleep(0.5)  # Small delay between requests
+                
+            except Exception as e:
+                print(f"   Request {i+1}: Exception - {str(e)}")
+                break
+        
+        self.tests_run += 1
+        # Rate limiting should kick in after a few requests
+        if rate_limited or success_count < 5:
+            self.tests_passed += 1
+            print(f"✅ Passed - Rate limiting working (successful: {success_count}, rate limited: {rate_limited})")
+            return True
+        else:
+            print(f"❌ Failed - Rate limiting not working (all {success_count} requests succeeded)")
+            return False
+
+    def test_sms_verification_invalid_code(self):
+        """Test SMS verification with invalid codes"""
+        test_phone = "+996770123456"
+        
+        # First initiate SMS
+        success, init_response = self.run_test(
+            "SMS Initiate for Verification Test",
+            "POST",
+            "api/sms/initiate",
+            200,
+            data={"phone_number": test_phone}
+        )
+        
+        if not success:
+            return False
+            
+        # Try invalid verification codes
+        invalid_codes = ["000000", "123456", "999999", "abcdef"]
+        all_passed = True
+        
+        for code in invalid_codes:
+            success, response = self.run_test(
+                f"SMS Verify Invalid Code ({code})",
+                "POST",
+                "api/sms/verify",
+                200,  # Should return 200 but with success=false
+                data={
+                    "phone_number": test_phone,
+                    "verification_code": code
+                }
+            )
+            
+            # Check that success field is False for invalid codes
+            if success and response.get('success') == False:
+                print(f"   ✅ Correctly rejected invalid code: {code}")
+            else:
+                print(f"   ❌ Invalid code {code} was not properly rejected")
+                all_passed = False
+                
+            time.sleep(0.5)
+            
+        return all_passed
+
+    def test_sms_status_endpoint(self):
+        """Test SMS verification status endpoint"""
+        # Test with a fake transaction ID
+        fake_transaction_id = "jk_1234567890_abcdefgh"
+        
+        success, response = self.run_test(
+            "SMS Status (Non-existent Transaction)",
+            "GET",
+            f"api/sms/status/{fake_transaction_id}",
+            404  # Should return 404 for non-existent transaction
+        )
+        
+        # Test with a real transaction ID if we have one
+        if self.sms_transaction_ids:
+            real_transaction_id = list(self.sms_transaction_ids.values())[0]
+            success2, response2 = self.run_test(
+                "SMS Status (Valid Transaction)",
+                "GET",
+                f"api/sms/status/{real_transaction_id}",
+                200
+            )
+            
+            if success2 and 'status' in response2:
+                print(f"   Status: {response2['status']}")
+                
+            return success and success2
+            
+        return success
+
+    def test_job_posting_phone_verification_required(self):
+        """Test that job posting requires phone verification"""
+        if not self.poster_token:
+            print("❌ No poster token available for phone verification test")
+            return False
+            
+        job_data = {
+            "title": "Test Job - Phone Verification Required",
+            "description": "This job should fail because phone is not verified",
+            "category": "it",
+            "location": "Bishkek",
+            "budget": 100.0,
+            "budget_type": "fixed"
+        }
+        
+        success, response = self.run_test(
+            "Job Posting Requires Phone Verification",
+            "POST",
+            "api/jobs",
+            403,  # Should fail with 403 because phone is not verified
+            data=job_data,
+            token=self.poster_token
+        )
+        
+        return success
+
+    def test_bidding_phone_verification_required(self):
+        """Test that bidding requires phone verification"""
+        if not self.doer_token:
+            print("❌ No doer token available for phone verification test")
+            return False
+            
+        # First, get available jobs
+        success, jobs_response = self.run_test(
+            "Get Jobs for Bidding Test",
+            "GET",
+            "api/jobs",
+            200
+        )
+        
+        if not success or not jobs_response.get('jobs'):
+            print("❌ No jobs available for bidding test")
+            return False
+            
+        # Try to bid on the first job
+        job_id = jobs_response['jobs'][0]['id']
+        bid_data = {
+            "job_id": job_id,
+            "amount": 50.0,
+            "message": "This bid should fail because phone is not verified",
+            "delivery_time": "1-week"
+        }
+        
+        success, response = self.run_test(
+            "Bidding Requires Phone Verification",
+            "POST",
+            "api/bids",
+            403,  # Should fail with 403 because phone is not verified
+            data=bid_data,
+            token=self.doer_token
+        )
+        
+        return success
+
 def main():
     print("🚀 Starting Jumush-ker API Tests")
     print("=" * 50)
