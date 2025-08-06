@@ -288,7 +288,7 @@ function App() {
                       </div>
                       <div className="mb-4">
                         <Label htmlFor="user_type">I want to</Label>
-                        <Select name="user_type" required>
+                        <Select value={userType} onValueChange={setUserType} required>
                           <SelectTrigger>
                             <SelectValue placeholder="Choose your role" />
                           </SelectTrigger>
