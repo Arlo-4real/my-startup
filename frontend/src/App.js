@@ -782,21 +782,20 @@ function App() {
                               </div>
                               <div>
                                 <Label htmlFor="delivery-time">Delivery Time</Label>
-                                <Select 
+                                <select
+                                  id="delivery-time"
                                   value={newBid.delivery_time}
-                                  onValueChange={(value) => setNewBid({...newBid, delivery_time: value})}
+                                  onChange={(e) => setNewBid({...newBid, delivery_time: e.target.value})}
+                                  required
+                                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select delivery time" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="same-day">Same Day</SelectItem>
-                                    <SelectItem value="1-day">1 Day</SelectItem>
-                                    <SelectItem value="2-3-days">2-3 Days</SelectItem>
-                                    <SelectItem value="1-week">1 Week</SelectItem>
-                                    <SelectItem value="2-weeks">2 Weeks</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                                  <option value="">Select delivery time</option>
+                                  <option value="same-day">Same Day</option>
+                                  <option value="1-day">1 Day</option>
+                                  <option value="2-3-days">2-3 Days</option>
+                                  <option value="1-week">1 Week</option>
+                                  <option value="2-weeks">2 Weeks</option>
+                                </select>
                               </div>
                               <div>
                                 <Label htmlFor="bid-message">Proposal Message</Label>
