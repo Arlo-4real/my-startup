@@ -231,7 +231,10 @@ function App() {
 
       if (response.ok && data.success) {
         // Update user data in storage
-        const updatedUser = { ...currentUser, phone_verified: true };
+        const updatedUser = { 
+          ...currentUser, 
+          phone_verified: true 
+        };
         setCurrentUser(updatedUser);
         localStorage.setItem('user_data', JSON.stringify(updatedUser));
         
