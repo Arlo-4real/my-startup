@@ -71,12 +71,28 @@ function App() {
     const token = localStorage.getItem('auth_token');
     const userData = localStorage.getItem('user_data');
     if (token && userData) {
-      setCurrentUser(JSON.parse(userData));
-      
-      // Check if phone verification is needed
-      const user = JSON.parse(userData);
-      if (!user.phone_verified) {
-        setPhoneVerificationNeeded(true);
+      try {
+        const user = JSON.parse(userData);
+        // Ensure user object has all required fields
+        const safeUser = {
+          id: user.id,
+          email: user.email,
+          name: user.name || 'User',
+          user_type: user.user_type,
+          phone: user.phone,
+          phone_verified: user.phone_verified || false
+        };
+        setCurrentUser(safeUser);
+        
+        // Check if phone verification is needed
+        if (!safeUser.phone_verified) {
+          setPhoneVerificationNeeded(true);
+        }
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        // Clear corrupted data
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user_data');
       }
     }
   }, []);
