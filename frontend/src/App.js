@@ -33,7 +33,13 @@ function App() {
   const [smsStep, setSmsStep] = useState('phone'); // 'phone', 'code', 'success'
   const [smsCodeExpiry, setSmsCodeExpiry] = useState(null);
   const [smsResendCooldown, setSmsResendCooldown] = useState(0);
-  const [phoneVerificationNeeded, setPhoneVerificationNeeded] = useState(false);
+  // Notification state for better UX
+  const [notification, setNotification] = useState({ show: false, message: '', type: 'info' });
+
+  const showNotification = (message, type = 'info') => {
+    setNotification({ show: true, message, type });
+    setTimeout(() => setNotification({ show: false, message: '', type: 'info' }), 5000);
+  };
 
   // Job creation state
   const [newJob, setNewJob] = useState({
