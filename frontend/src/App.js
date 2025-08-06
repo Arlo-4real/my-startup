@@ -198,7 +198,7 @@ function App() {
         setSmsResendCooldown(120); // 2 minutes cooldown
         showNotification('Verification code sent to your phone!', 'success');
       } else {
-        alert(data.detail || 'Failed to send verification code');
+        showNotification(data.detail || 'Failed to send verification code', 'error');
       }
     } catch (error) {
       console.error('SMS initiation error:', error);
