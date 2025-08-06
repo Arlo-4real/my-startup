@@ -673,9 +673,9 @@ function App() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <Avatar className="h-8 w-8">
-                  <AvatarFallback>{currentUser.name[0]}</AvatarFallback>
+                  <AvatarFallback>{currentUser?.name?.[0] || 'U'}</AvatarFallback>
                 </Avatar>
-                <span className="text-sm font-medium">{currentUser.name}</span>
+                <span className="text-sm font-medium">{currentUser?.name || 'User'}</span>
                 <Badge variant={currentUser.user_type === 'poster' ? 'default' : 'secondary'}>
                   {currentUser.user_type === 'poster' ? 'Poster' : 'Doer'}
                 </Badge>
