@@ -193,7 +193,21 @@ function App() {
         
         setCurrentView('jobs');
       } else {
-        showNotification(data.detail || 'Authentication failed', 'error');
+        // Handle different error response formats
+        let errorMessage = 'Authentication failed';
+        
+        if (data.detail) {
+          if (typeof data.detail === 'string') {
+            errorMessage = data.detail;
+          } else if (Array.isArray(data.detail)) {
+            // Handle Pydantic validation errors
+            errorMessage = data.detail.map(err => err.msg).join(', ');
+          } else if (data.detail.msg) {
+            errorMessage = data.detail.msg;
+          }
+        }
+        
+        showNotification(errorMessage, 'error');
       }
     } catch (error) {
       console.error('Auth error:', error);
