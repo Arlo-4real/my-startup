@@ -209,7 +209,7 @@ class JumushKerAPITester:
             "api/jobs",
             403,  # Expecting forbidden
             data=job_data,
-            params={"token": self.doer_token}
+            token=self.doer_token
         )
         
         return success
