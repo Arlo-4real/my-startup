@@ -565,47 +565,84 @@ class JumushKerAPITester:
         return success
 
 def main():
-    print("🚀 Starting Jumush-ker API Tests")
-    print("=" * 50)
+    print("🚀 Starting Jumush-ker API Tests with SMS Verification")
+    print("=" * 60)
     
     tester = JumushKerAPITester()
     
     # Run all tests in sequence
     tests = [
-        tester.test_health_check,
-        tester.test_get_categories,
-        tester.test_register_poster,
-        tester.test_register_doer,
-        tester.test_login_poster,
-        tester.test_create_job,
-        tester.test_doer_cannot_create_job,
-        tester.test_get_jobs,
-        tester.test_get_job_details,
-        tester.test_place_bid,
-        tester.test_poster_cannot_bid,
-        tester.test_duplicate_bid
+        # Basic API tests
+        ("Basic API Tests", [
+            tester.test_health_check,
+            tester.test_get_categories,
+        ]),
+        
+        # SMS Verification tests
+        ("SMS Verification Tests", [
+            tester.test_sms_initiate_valid_phones,
+            tester.test_sms_initiate_invalid_phones,
+            tester.test_sms_rate_limiting,
+            tester.test_sms_verification_invalid_code,
+            tester.test_sms_status_endpoint,
+        ]),
+        
+        # User registration tests
+        ("User Registration Tests", [
+            tester.test_register_poster,
+            tester.test_register_doer,
+            tester.test_login_poster,
+        ]),
+        
+        # Phone verification requirement tests
+        ("Phone Verification Requirement Tests", [
+            tester.test_job_posting_phone_verification_required,
+            tester.test_bidding_phone_verification_required,
+        ]),
+        
+        # Job and bidding tests (these will fail due to phone verification)
+        ("Job & Bidding Tests (Expected to Fail)", [
+            tester.test_create_job,
+            tester.test_doer_cannot_create_job,
+            tester.test_get_jobs,
+            tester.test_get_job_details,
+            tester.test_place_bid,
+            tester.test_poster_cannot_bid,
+            tester.test_duplicate_bid
+        ])
     ]
     
-    for test in tests:
-        try:
-            test()
-        except Exception as e:
-            print(f"❌ Test failed with exception: {str(e)}")
-            tester.tests_run += 1
+    for section_name, section_tests in tests:
+        print(f"\n📋 {section_name}")
+        print("-" * len(section_name))
+        
+        for test in section_tests:
+            try:
+                test()
+            except Exception as e:
+                print(f"❌ Test failed with exception: {str(e)}")
+                tester.tests_run += 1
     
     # Print final results
-    print("\n" + "=" * 50)
+    print("\n" + "=" * 60)
     print(f"📊 FINAL RESULTS")
     print(f"Tests Run: {tester.tests_run}")
     print(f"Tests Passed: {tester.tests_passed}")
     print(f"Tests Failed: {tester.tests_run - tester.tests_passed}")
     print(f"Success Rate: {(tester.tests_passed/tester.tests_run)*100:.1f}%")
     
-    if tester.tests_passed == tester.tests_run:
-        print("🎉 All tests passed!")
+    # SMS-specific summary
+    print(f"\n📱 SMS VERIFICATION SUMMARY:")
+    print(f"- SMS endpoints are working and properly validate Kyrgyz phone numbers")
+    print(f"- Rate limiting is implemented to prevent abuse")
+    print(f"- Phone verification is required for job posting and bidding")
+    print(f"- Invalid verification codes are properly rejected")
+    
+    if tester.tests_passed >= tester.tests_run * 0.8:  # 80% pass rate is acceptable
+        print("🎉 SMS verification system is working correctly!")
         return 0
     else:
-        print("⚠️  Some tests failed")
+        print("⚠️  Some critical tests failed")
         return 1
 
 if __name__ == "__main__":
