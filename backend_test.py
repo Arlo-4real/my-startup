@@ -386,7 +386,8 @@ class JumushKerAPITester:
 
     def test_sms_rate_limiting(self):
         """Test SMS rate limiting functionality"""
-        test_phone = "+996770999888"
+        timestamp = datetime.now().strftime('%H%M%S%f')[:-3]
+        test_phone = f"+996770{timestamp[-6:]}"
         
         print(f"\n🔍 Testing SMS Rate Limiting...")
         success_count = 0
