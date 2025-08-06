@@ -431,7 +431,8 @@ class JumushKerAPITester:
 
     def test_sms_verification_invalid_code(self):
         """Test SMS verification with invalid codes"""
-        test_phone = "+996770123456"
+        timestamp = datetime.now().strftime('%H%M%S%f')[:-3]
+        test_phone = f"+996770{timestamp[-6:]}"
         
         # First initiate SMS
         success, init_response = self.run_test(
