@@ -365,22 +365,23 @@ class JumushKerAPITester:
 
     def test_sms_initiate_invalid_phones(self):
         """Test SMS initiation with invalid phone numbers"""
+        # Update expected status codes for validation errors
         invalid_phones = [
-            "+1234567890",      # US number
-            "+996123456789",    # Invalid Kyrgyz format (too many digits)
-            "+7771234567",      # Kazakhstan number
-            "996770123456",     # Missing +
-            "+99677012345",     # Too few digits
-            "+996000123456",    # Invalid prefix
+            ("+1234567890", 422),      # US number - validation error
+            ("+996123456789", 400),    # Invalid Kyrgyz format (too many digits)
+            ("+7771234567", 422),      # Kazakhstan number - validation error
+            ("996770123456", 422),     # Missing + - validation error
+            ("+99677012345", 422),     # Too few digits - validation error
+            ("+996000123456", 400),    # Invalid prefix - business logic error
         ]
         
         all_passed = True
-        for phone in invalid_phones:
+        for phone, expected_status in invalid_phones:
             success, response = self.run_test(
                 f"SMS Initiate Invalid Phone ({phone})",
                 "POST",
                 "api/sms/initiate",
-                400,  # Should fail with 400 or 422
+                expected_status,
                 data={"phone_number": phone}
             )
             all_passed = all_passed and success
