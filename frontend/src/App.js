@@ -23,6 +23,7 @@ function App() {
 
   // Auth state
   const [authMode, setAuthMode] = useState('login');
+  const [userType, setUserType] = useState('');
 
   // Job creation state
   const [newJob, setNewJob] = useState({
