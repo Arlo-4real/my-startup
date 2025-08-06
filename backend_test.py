@@ -30,9 +30,9 @@ class JumushKerAPITester:
             if method == 'GET':
                 response = requests.get(url, headers=headers, params=params)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=headers, params=params)
+                response = requests.post(url, json=data, headers=headers)
             elif method == 'PUT':
-                response = requests.put(url, json=data, headers=headers, params=params)
+                response = requests.put(url, json=data, headers=headers)
 
             success = response.status_code == expected_status
             if success:
