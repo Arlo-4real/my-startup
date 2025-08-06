@@ -297,7 +297,8 @@ function App() {
           setSmsStep('phone');
         }, 2000);
       } else {
-        alert(data.message || 'Invalid verification code');
+        let errorMessage = data.message || 'Invalid verification code';
+        showNotification(errorMessage, 'error');
       }
     } catch (error) {
       console.error('SMS verification error:', error);
