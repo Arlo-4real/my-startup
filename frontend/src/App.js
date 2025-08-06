@@ -535,15 +535,17 @@ function App() {
                       </div>
                       <div className="mb-4">
                         <Label htmlFor="user_type">I want to</Label>
-                        <Select value={userType} onValueChange={setUserType} required>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choose your role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="poster">Post Jobs (Заказчик)</SelectItem>
-                            <SelectItem value="doer">Find Work (Исполнитель)</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <select
+                          id="user_type"
+                          value={userType}
+                          onChange={(e) => setUserType(e.target.value)}
+                          required
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <option value="">Choose your role</option>
+                          <option value="poster">Post Jobs (Заказчик)</option>
+                          <option value="doer">Find Work (Исполнитель)</option>
+                        </select>
                       </div>
                       <div className="mb-4">
                         <Label htmlFor="location">Location (Optional)</Label>
