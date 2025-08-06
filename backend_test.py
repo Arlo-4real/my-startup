@@ -274,7 +274,7 @@ class JumushKerAPITester:
             "api/bids",
             200,
             data=bid_data,
-            params={"token": self.doer_token}
+            token=self.doer_token
         )
         
         if success and 'bid_id' in response:
@@ -301,7 +301,7 @@ class JumushKerAPITester:
             "api/bids",
             403,  # Expecting forbidden
             data=bid_data,
-            params={"token": self.poster_token}
+            token=self.poster_token
         )
         
         return success
@@ -325,7 +325,7 @@ class JumushKerAPITester:
             "api/bids",
             400,  # Expecting bad request
             data=bid_data,
-            params={"token": self.doer_token}
+            token=self.doer_token
         )
         
         return success
