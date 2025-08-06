@@ -9,7 +9,6 @@ import { Badge } from './components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import { Alert, AlertDescription } from './components/ui/alert';
 import { MapPin, Clock, DollarSign, User, Briefcase, Search, Filter, Star, MessageCircle, Phone, Shield, CheckCircle, AlertCircle } from 'lucide-react';
 
