@@ -333,11 +333,11 @@ class JumushKerAPITester:
     # SMS Verification Tests
     def test_sms_initiate_valid_phones(self):
         """Test SMS initiation with valid Kyrgyz phone numbers"""
+        timestamp = datetime.now().strftime('%H%M%S%f')[:-3]
         valid_phones = [
-            "+996770123456",  # Beeline
-            "+996990654321",  # Beeline  
-            "+996555888999",  # O!
-            "+996700111222",  # Megacom
+            f"+996990{timestamp[-6:]}",  # Beeline - use unique numbers
+            f"+996555{timestamp[-6:]}",  # O!
+            f"+996700{timestamp[-6:]}",  # Megacom
         ]
         
         all_passed = True
