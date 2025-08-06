@@ -166,7 +166,7 @@ function App() {
         
         setCurrentView('jobs');
       } else {
-        alert(data.detail || 'Authentication failed');
+        showNotification(data.detail || 'Authentication failed', 'error');
       }
     } catch (error) {
       console.error('Auth error:', error);
