@@ -239,7 +239,17 @@ function App() {
         setSmsResendCooldown(120); // 2 minutes cooldown
         showNotification('Verification code sent to your phone!', 'success');
       } else {
-        showNotification(data.detail || 'Failed to send verification code', 'error');
+        let errorMessage = 'Failed to send verification code';
+        
+        if (data.detail) {
+          if (typeof data.detail === 'string') {
+            errorMessage = data.detail;
+          } else if (Array.isArray(data.detail)) {
+            errorMessage = data.detail.map(err => err.msg).join(', ');
+          }
+        }
+        
+        showNotification(errorMessage, 'error');
       }
     } catch (error) {
       console.error('SMS initiation error:', error);
