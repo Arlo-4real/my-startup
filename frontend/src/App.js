@@ -89,12 +89,19 @@ function App() {
           password: formData.get('password')
         };
       } else {
+        // For registration, we need to validate user type is selected
+        if (!userType) {
+          alert('Please select your role (Post Jobs or Find Work)');
+          setLoading(false);
+          return;
+        }
+        
         requestData = {
           email: formData.get('email'),
           password: formData.get('password'),
           phone: formData.get('phone'),
           name: formData.get('name'),
-          user_type: formData.get('user_type'),
+          user_type: userType,
           location: formData.get('location') || ''
         };
       }
@@ -114,6 +121,8 @@ function App() {
         localStorage.setItem('user_data', JSON.stringify(data.user));
         setCurrentUser(data.user);
         setCurrentView('jobs');
+        // Reset form state
+        setUserType('');
       } else {
         alert(data.detail || 'Authentication failed');
       }
