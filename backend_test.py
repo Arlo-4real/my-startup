@@ -80,11 +80,11 @@ class JumushKerAPITester:
 
     def test_register_poster(self):
         """Test poster registration"""
-        timestamp = datetime.now().strftime('%H%M%S')
+        timestamp = datetime.now().strftime('%H%M%S%f')[:-3]  # Include microseconds for uniqueness
         poster_data = {
             "email": f"aida.poster.{timestamp}@test.com",
             "password": "TestPass123!",
-            "phone": "+996555123456",
+            "phone": f"+996555{timestamp[-6:]}",  # Use timestamp for unique phone
             "name": "Aida Poster",
             "user_type": "poster",
             "location": "Bishkek"
