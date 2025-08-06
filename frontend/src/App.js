@@ -383,8 +383,16 @@ function App() {
 
   // SMS Verification Modal Component
   const SMSVerificationModal = () => (
-    <Dialog open={showSMSVerification} onOpenChange={setShowSMSVerification}>
-      <DialogContent className="max-w-md">
+    <Dialog open={showSMSVerification} onOpenChange={(open) => {
+      if (!open) {
+        setShowSMSVerification(false);
+        // Reset SMS state when closing
+        setSmsStep('phone');
+        setSmsCode('');
+        setSmsResendCooldown(0);
+      }
+    }}>
+      <DialogContent className="max-w-md z-50">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <Shield className="h-5 w-5 text-blue-600" />
@@ -479,6 +487,13 @@ function App() {
                   Your phone number has been verified successfully.
                 </p>
               </div>
+              <Button onClick={() => {
+                setShowSMSVerification(false);
+                setSmsStep('phone');
+                setSmsCode('');
+              }}>
+                Continue
+              </Button>
             </div>
           )}
         </div>
